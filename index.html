@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Flag AI Game</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#eef2ff;
+    text-align:center;
+    padding:30px;
+}
+.box{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    max-width:450px;
+    margin:auto;
+}
+.flag{
+    font-size:80px;
+    margin:15px 0;
+}
+button{
+    width:220px;
+    padding:10px;
+    margin:6px;
+    border:none;
+    border-radius:10px;
+    background:#4f46e5;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+button:hover{
+    background:#4338ca;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>🌍 Flag Match AI Game</h2>
+    <div id="mode">โหมด</div>
+    <div class="flag" id="flag">🏳️</div>
+    <div id="choices"></div>
+    <p>
+        ⏱ เวลา: <span id="time">15</span> |
+        ⭐ คะแนน: <span id="score">0</span>
+    </p>
+</div>
+
+<script>
+// ====================
+// ข้อมูล (จำกัด 3 ทวีป)
+// ====================
+const continents = ["Asia","Europe","Africa"];
+
+const countries = [
+    // Asia
+    {name:"Thailand", flag:"🇹🇭", continent:"Asia"},
+    {name:"Japan", flag:"🇯🇵", continent:"Asia"},
+    {name:"China", flag:"🇨🇳", continent:"Asia"},
+    {name:"South Korea", flag:"🇰🇷", continent:"Asia"},
+    {name:"India", flag:"🇮🇳", continent:"Asia"},
+    {name:"Indonesia", flag:"🇮🇩", continent:"Asia"},
+
+    // Europe
+    {name:"France", flag:"🇫🇷", continent:"Europe"},
+    {name:"Germany", flag:"🇩🇪", continent:"Europe"},
+    {name:"Italy", flag:"🇮🇹", continent:"Europe"},
+    {name:"Spain", flag:"🇪🇸", continent:"Europe"},
+    {name:"United Kingdom", flag:"🇬🇧", continent:"Europe"},
+    {name:"Netherlands", flag:"🇳🇱", continent:"Europe"},
+
+    // Africa
+    {name:"Egypt", flag:"🇪🇬", continent:"Africa"},
+    {name:"Nigeria", flag:"🇳🇬", continent:"Africa"},
+    {name:"Kenya", flag:"🇰🇪", continent:"Africa"},
+    {name:"South Africa", flag:"🇿🇦", continent:"Africa"},
+    {name:"Morocco", flag:"🇲🇦", continent:"Africa"}
+];
+
+// ====================
+// ตัวแปรเกม
+// ====================
+let score = 0;
+let time = 15;
+let timer;
+let current;
+let mode;
+
+// ====================
+// ฟังก์ชันสุ่ม
+// ====================
+function randomItem(arr){
+    return arr[Math.floor(Math.random()*arr.length)];
+}
+
+// ====================
+// เริ่มเกม
+// ====================
+function startGame(){
+    clearInterval(timer);
+    time = 15;
+    document.getElementById("time").innerText = time;
+
+    current = randomItem(countries);
+    document.getElementById("flag").innerText = current.flag;
+
+    mode = Math.random() < 0.5 ? "continent" : "country";
+    document.getElementById("mode").innerText =
+        mode === "continent"
+        ? "🟦 มินิเกม: ทายทวีป"
+        : "🟨 มินิเกม: ทายชื่อประเทศ";
+
+    createChoices();
+    timer = setInterval(countdown,1000);
+}
+
+// ====================
+// สร้างตัวเลือก
+// ====================
+function createChoices(){
+    const box = document.getElementById("choices");
+    box.innerHTML = "";
+
+    let options = [];
+
+    if(mode === "continent"){
+        options = [...continents];
+    }else{
+        options = countries
+            .filter(c => c.continent === current.continent)
+            .map(c => c.name);
+
+        options = options.sort(()=>0.5-Math.random()).slice(0,3);
+        if(!options.includes(current.name)){
+            options[0] = current.name;
+        }
+    }
+
+    options = options.sort(()=>0.5-Math.random());
+
+    options.forEach(opt=>{
+        const btn = document.createElement("button");
+        btn.innerText = opt;
+        btn.onclick = ()=>checkAnswer(opt);
+        box.appendChild(btn);
+    });
+}
+
+// ====================
+// ตรวจคำตอบ
+// ====================
+function checkAnswer(ans){
+    if(ans === current.continent || ans === current.name){
+        score += 10;
+        document.getElementById("score").innerText = score;
+    }
+    startGame();
+}
+
+// ====================
+// จับเวลา
+// ====================
+function countdown(){
+    time--;
+    document.getElementById("time").innerText = time;
+    if(time <= 0){
+        startGame();
+    }
+}
+
+// ====================
+startGame();
+</script>
+
+</body>
+</html>
